@@ -64,6 +64,89 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
         }
+        .signup {
+            max-width: 440px;
+            margin: 0 auto 40px auto;
+            padding: 24px 22px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            box-sizing: border-box;
+        }
+        .signup-label {
+            font-size: 0.98rem;
+            color: var(--text);
+            margin: 0 0 14px 0;
+            line-height: 1.45;
+        }
+        .signup-row {
+            display: flex;
+            gap: 10px;
+        }
+        .signup-row input[type="email"] {
+            flex: 1;
+            min-width: 0;
+            padding: 11px 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text);
+            background: #141414;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .signup-row input[type="email"]:focus {
+            border-color: var(--accent);
+        }
+        .signup-row button {
+            padding: 11px 18px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #fff;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: opacity 0.2s ease;
+        }
+        .signup-row button:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+        .signup-row button:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+        .hp {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+        .signup-note {
+            margin: 12px 0 0 0;
+            font-size: 0.82rem;
+            color: #777;
+        }
+        .signup-status {
+            margin: 12px 0 0 0;
+            font-size: 0.9rem;
+            min-height: 1.2em;
+        }
+        .signup-status.ok {
+            color: #4ade80;
+        }
+        .signup-status.err {
+            color: #f87171;
+        }
+        @media (max-width: 480px) {
+            .signup-row {
+                flex-direction: column;
+            }
+        }
         .back-link {
             display: inline-block;
             font-size: 0.95rem;
@@ -96,11 +179,76 @@
             <img src="/images/ceramics-mug.jpg" alt="Handmade speckled stoneware mug" width="1050" height="1400">
         </div>
 
+        <section class="signup" aria-label="Email updates">
+            <p class="signup-label">Want an email when new pieces are ready?</p>
+            <form id="ceramics-signup" novalidate>
+                <div class="signup-row">
+                    <input type="email" id="signup-email" name="email" placeholder="you@example.com" autocomplete="email" required aria-label="Email address">
+                    <button type="submit" id="signup-btn">Sign up</button>
+                </div>
+                <div class="hp" aria-hidden="true">
+                    <label for="signup-website">Website</label>
+                    <input type="text" id="signup-website" name="website" tabindex="-1" autocomplete="off">
+                </div>
+                <p class="signup-status" id="signup-status" role="status" aria-live="polite"></p>
+                <p class="signup-note">Double opt-in &middot; unsubscribe anytime</p>
+                <noscript>
+                    <p class="signup-note"><a href="https://lists.avaviel.com/subscription/form" style="color: var(--accent);">Open signup form</a></p>
+                </noscript>
+            </form>
+        </section>
+
         <a href="https://avaviel.com/" class="back-link">&larr; avaviel.com</a>
 
         <div class="footer">
             &copy; 2026 Paul Little III
         </div>
     </div>
+    <script>
+        (function () {
+            var form = document.getElementById('ceramics-signup');
+            var emailEl = document.getElementById('signup-email');
+            var websiteEl = document.getElementById('signup-website');
+            var btn = document.getElementById('signup-btn');
+            var statusEl = document.getElementById('signup-status');
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                var email = emailEl.value.trim();
+                statusEl.className = 'signup-status';
+                if (!email || !emailEl.checkValidity()) {
+                    statusEl.textContent = 'Please enter a valid email address.';
+                    statusEl.classList.add('err');
+                    emailEl.focus();
+                    return;
+                }
+                btn.disabled = true;
+                btn.textContent = 'Sending...';
+                statusEl.textContent = '';
+                try {
+                    var res = await fetch('/api/ceramics/subscribe', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: email, website: websiteEl.value })
+                    });
+                    var data = await res.json().catch(function () { return {}; });
+                    if (res.ok && data.ok) {
+                        statusEl.textContent = 'Check your inbox to confirm your email.';
+                        statusEl.classList.add('ok');
+                        form.reset();
+                    } else {
+                        statusEl.textContent = data.error || 'Something went wrong. Please try again.';
+                        statusEl.classList.add('err');
+                    }
+                } catch (_) {
+                    statusEl.textContent = 'Could not reach the signup service. Please try again.';
+                    statusEl.classList.add('err');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Sign up';
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
