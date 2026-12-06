@@ -191,7 +191,7 @@
                     <input type="text" id="signup-website" name="website" tabindex="-1" autocomplete="off">
                 </div>
                 <p class="signup-status" id="signup-status" role="status" aria-live="polite"></p>
-                <p class="signup-note">Double opt-in &middot; unsubscribe anytime</p>
+                <p class="signup-note">Unsubscribe anytime</p>
                 <noscript>
                     <p class="signup-note"><a href="https://lists.avaviel.com/subscription/form" style="color: var(--accent);">Open signup form</a></p>
                 </noscript>
@@ -233,7 +233,7 @@
                     });
                     var data = await res.json().catch(function () { return {}; });
                     if (res.ok && data.ok) {
-                        statusEl.textContent = 'Check your inbox to confirm your email.';
+                        statusEl.textContent = 'Check your inbox (and spam folder) to confirm your email.';
                         statusEl.classList.add('ok');
                         form.reset();
                     } else {
